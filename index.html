@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumpieria — Menú Digital & Pedidos (Barquisimeto)</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #090b10;
+      color: #f8fafc;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .category-track {
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+    .category-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-pill {
+      scroll-snap-align: start;
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .category-pill:active {
+      transform: scale(0.94);
+    }
+
+    @keyframes cardEntrance {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .dish-card {
+      animation: cardEntrance 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dish-card:active {
+      transform: scale(0.985);
+    }
+
+    @media (hover: hover) {
+      .dish-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(251, 191, 36, 0.45);
+        box-shadow: 0 18px 34px -12px rgba(0, 0, 0, 0.8);
+      }
+    }
+
+    @keyframes funBounce {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.14) rotate(-1.5deg); }
+      70% { transform: scale(0.96) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .bounce-pop {
+      animation: funBounce 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatBadge {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.9);
+      }
+      50% {
+        opacity: 1;
+        transform: translateY(-14px) scale(1.06);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-28px) scale(0.95);
+      }
+    }
+
+    .floating-plus-one {
+      animation: floatBadge 0.68s ease-out forwards;
+      pointer-events: none;
+    }
+
+    #orderDrawer.drawer-open #orderBackdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #orderDrawer.drawer-open #orderSheet {
+      transform: translateX(0);
+    }
+
+    #orderBackdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    #orderSheet {
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (max-width: 639px) {
+      #orderSheet {
+        transform: translateY(100%);
+      }
+      #orderDrawer.drawer-open #orderSheet {
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#090b10] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950 pb-28">
+  <div id="app" class="min-h-screen flex flex-col">
+
+    <!-- Cabecera fija -->
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0c1018]/95 backdrop-blur-md">
+      <div class="mx-auto max-w-6xl px-4 py-3 sm:px-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Marca -->
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-orange-500 text-slate-950 shadow-lg shadow-amber-500/20">
+              <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 15.5 15 5a3.536 3.536 0 0 1 5 5L9.5 20.5a3.536 3.536 0 0 1-5-5Z" />
+                <path d="m11 8.5 4.5 4.5" />
+                <path d="M3 21h18" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-lg sm:text-xl font-black tracking-tight text-white">Lumpieria — Menú Digital</h1>
+                <span id="syncPill" class="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300">
+                  <span id="syncDot" class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                  <span id="syncText">Local</span>
+                </span>
+              </div>
+              <p class="text-xs text-slate-400">Barquisimeto • Precios en USD y Bolívares</p>
+            </div>
+          </div>
+
+          <!-- Tasa y acciones -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-1.5 text-xs sm:text-sm">
+              <span class="text-slate-300 font-medium">Tasa:</span>
+              <strong id="headerRateLabel" class="font-extrabold text-emerald-300">Bs. 50,00 / $</strong>
+            </div>
+
+            <button
+              type="button"
+              id="openOrderDrawerBtn"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs sm:text-sm font-extrabold text-emerald-200 transition hover:bg-emerald-500/25 active:scale-95"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                <path d="M3 6h18" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              <span>Pedido (<span id="headerOrderCount">0</span>)</span>
+            </button>
+
+            <button
+              type="button"
+              id="openQrModalBtn"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-violet-400/30 bg-violet-500/15 px-3 py-2 text-xs sm:text-sm font-bold text-violet-200 transition hover:bg-violet-500/25 active:scale-95"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M14 14h3v3h-3z" />
+                <path d="M20 14v7h-6" />
+              </svg>
+              <span>QR</span>
+            </button>
+
+            <button
+              type="button"
+              id="openOwnerBtn"
+              class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-3.5 py-2 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md shadow-amber-500/20 transition hover:brightness-105 active:scale-95"
+            >
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span id="ownerBtnLabel">Editar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Categorías y buscador -->
+        <div class="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div class="relative flex-1 min-w-0">
+            <div id="categoryBar" role="tablist" aria-label="Categorías del menú" class="category-track relative flex items-center gap-2 overflow-x-auto pb-1.5">
+              <span
+                id="activeCategoryUnderline"
+                class="pointer-events-none absolute bottom-0 left-0 h-1 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-400 transition-all duration-300 ease-out"
+                style="width: 0px; transform: translateX(0px);"
+              ></span>
+            </div>
+          </div>
+
+          <div class="relative w-full sm:w-64 shrink-0">
+            <label for="searchInput" class="sr-only">Buscar en el menú</label>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Buscar lumpia, combo, arroz..."
+              class="w-full rounded-xl border border-white/10 bg-[#131824] py-2 pl-9 pr-8 text-sm text-white placeholder-slate-400 outline-none transition focus:border-amber-400/70"
+            />
+            <svg class="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <button
+              type="button"
+              id="clearSearchBtn"
+              aria-label="Limpiar búsqueda"
+              class="hidden absolute right-2 top-2 cursor-pointer rounded-md px-1.5 py-0.5 text-xs font-bold text-slate-400 hover:bg-white/10 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id="sectionHeading" class="text-xl sm:text-2xl font-black tracking-tight text-white">Todos los Platos</h2>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Toca <strong class="text-emerald-300">+1 al pedido</strong> para armar tu orden • Tasa: <strong id="subRateText" class="text-emerald-300">Bs. 50,00 / $</strong>
+          </p>
+        </div>
+        <span id="itemsCounterText" class="text-xs font-semibold text-slate-400"></span>
+      </div>
+
+      <!-- Grilla de platos -->
+      <div id="dishesGrid" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- Sin resultados -->
+      <div id="noResultsBox" class="hidden rounded-3xl border border-dashed border-white/15 bg-[#111622] px-6 py-12 text-center">
+        <p class="text-base font-bold text-white">No hay platos que coincidan</p>
+        <p class="mt-1 text-sm text-slate-400">Prueba cambiando la categoría o borrando lo que escribiste.</p>
+        <button
+          type="button"
+          id="resetAllFiltersBtn"
+          class="mt-4 cursor-pointer rounded-xl bg-amber-400 px-4 py-2 text-xs font-extrabold text-slate-950 transition hover:bg-amber-300 active:scale-95"
+        >
+          Mostrar todo el menú
+        </button>
+      </div>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="border-t border-white/10 bg-[#0b0e15] py-5 text-center text-xs text-slate-400">
+      <div class="mx-auto max-w-6xl px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Lumpieria • Barquisimeto, Lara • WhatsApp 0412-9978721</span>
+        <span id="updatedTimestamp">Menú listo</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Barra inferior fija del carrito -->
+  <div
+    id="bottomCartBar"
+    class="fixed bottom-3 left-3 right-3 z-30 mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/40 bg-[#101724]/95 px-4 py-3 shadow-2xl backdrop-blur-md"
+  >
+    <div class="min-w-0">
+      <div class="text-[11px] font-semibold text-slate-400">
+        Total del pedido (<span id="bottomBarCount" class="font-extrabold text-emerald-300">0</span> platos)
+      </div>
+      <div class="flex flex-wrap items-baseline gap-2">
+        <span id="bottomBarUsd" class="text-base sm:text-lg font-black text-amber-300">$0.00</span>
+        <span class="text-slate-500">/</span>
+        <span id="bottomBarVes" class="text-sm sm:text-base font-extrabold text-emerald-300">Bs. 0,00</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="bottomViewOrderBtn"
+        class="cursor-pointer rounded-xl border border-white/15 bg-white/10 px-3.5 py-2.5 text-xs sm:text-sm font-extrabold text-white transition hover:bg-white/15 active:scale-95"
+      >
+        Ver pedido
+      </button>
+      <a
+        id="bottomWaDirectLink"
+        href="https://wa.me/584129978721"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-400 to-green-500 px-4 py-2.5 text-xs sm:text-sm font-black text-slate-950 shadow-md shadow-emerald-500/20 transition hover:brightness-105 active:scale-95"
+      >
+        <span>Pedir por WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Cajón de Pedido hacia WhatsApp 584129978721 -->
+  <div id="orderDrawer" class="fixed inset-0 z-50 pointer-events-none" aria-modal="true" role="dialog" aria-label="Tu pedido">
+    <div id="orderBackdrop" class="fixed inset-0 bg-black/75 backdrop-blur-xs"></div>
+
+    <div class="fixed inset-0 flex justify-end items-end sm:items-stretch pointer-events-none">
+      <aside
+        id="orderSheet"
+        class="pointer-events-auto flex h-[90vh] sm:h-full w-full sm:max-w-md flex-col rounded-t-3xl sm:rounded-none sm:rounded-l-3xl border-t sm:border-t-0 sm:border-l border-white/15 bg-[#101520] shadow-2xl"
+      >
+        <div class="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4">
+          <div>
+            <h2 class="text-lg font-black text-white">Tu Pedido en Lumpieria</h2>
+            <p class="text-xs text-slate-400">Envío directo a <strong class="text-emerald-300">0412-9978721</strong></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="clearOrderBtn"
+              class="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs font-bold text-slate-300 transition hover:bg-white/10"
+            >
+              Vaciar
+            </button>
+            <button
+              type="button"
+              id="closeOrderDrawerBtn"
+              aria-label="Cerrar pedido"
+              class="cursor-pointer rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-sm font-bold text-slate-300 transition hover:bg-white/10 hover:text-white"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+
+        <div id="orderLinesList" class="flex-1 overflow-y-auto px-5 py-4 space-y-2.5"></div>
+
+        <form id="orderForm" class="border-t border-white/10 bg-[#0c1018] px-5 py-4 space-y-3">
+          <div>
+            <label for="customerName" class="block text-xs font-bold text-slate-300 mb-1">Nombre o referencia</label>
+            <input
+              type="text"
+              id="customerName"
+              required
+              placeholder="Ej. María Gómez / Mesa 3"
+              class="w-full rounded-xl border border-white/15 bg-[#151c2b] px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="deliveryMode" class="block text-xs font-bold text-slate-300 mb-1">Entrega</label>
+              <select
+                id="deliveryMode"
+                class="w-full rounded-xl border border-white/15 bg-[#151c2b] px-3 py-2 text-xs sm:text-sm text-white outline-none focus:border-emerald-400"
+              >
+                <option value="Delivery">Delivery</option>
+                <option value="Retiro en local">Retiro en local</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="paymentMethod" class="block text-xs font-bold text-slate-300 mb-1">Pago</label>
+              <select
+                id="paymentMethod"
+                class="w-full rounded-xl border border-white/15 bg-[#151c2b] px-3 py-2 text-xs sm:text-sm text-white outline-none focus:border-emerald-400"
+              >
+                <option value="Pago Móvil">Pago Móvil</option>
+                <option value="Efectivo USD">Efectivo USD</option>
+                <option value="Efectivo Bs.">Efectivo Bs.</option>
+                <option value="Punto / Biopago">Punto / Biopago</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="addressFieldGroup">
+            <label for="deliveryAddress" class="block text-xs font-bold text-slate-300 mb-1">Dirección en Barquisimeto</label>
+            <input
+              type="text"
+              id="deliveryAddress"
+              placeholder="Ej. Carrera 19 entre calles 25 y 26..."
+              class="w-full rounded-xl border border-white/15 bg-[#151c2b] px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div class="flex items-center justify-between rounded-2xl border border-emerald-400/25 bg-[#121a29] px-3.5 py-2.5">
+            <div>
+              <div class="text-[11px] text-slate-400">Total (<span id="drawerRateInfo" class="font-semibold text-slate-300">Bs. 50,00 / $</span>)</div>
+              <div class="text-xs font-bold text-slate-200">A pagar</div>
+            </div>
+            <div class="text-right">
+              <div id="drawerTotalUsd" class="text-lg font-black text-amber-300">$0.00</div>
+              <div id="drawerTotalVes" class="text-xs sm:text-sm font-extrabold text-emerald-300">Bs. 0,00</div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-400 to-green-500 py-3 px-4 text-sm font-black text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:brightness-105 active:scale-95"
+          >
+            <span>Enviar pedido al 0412-9978721</span>
+          </button>
+        </form>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal de PIN para desbloquear el panel del propietario -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="PIN de propietario">
+    <div class="w-full max-w-sm rounded-3xl border border-amber-400/35 bg-[#131824] p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-black text-white">Acceso de Propietario</h2>
+        <button
+          type="button"
+          id="closePinModalBtn"
+          aria-label="Cerrar modal de PIN"
+          class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"
+        >
+          ✕
+        </button>
+      </div>
+      <p class="mt-1.5 text-xs text-slate-400">
+        Ingresa tu PIN de seguridad (1234 por defecto) para cambiar la tasa del dólar o editar el menú.
+      </p>
+
+      <form id="pinForm" class="mt-4 space-y-3">
+        <div>
+          <label for="pinInput" class="sr-only">PIN de acceso</label>
+          <input
+            type="password"
+            id="pinInput"
+            inputmode="numeric"
+            maxlength="8"
+            required
+            placeholder="••••"
+            class="w-full rounded-2xl border border-white/15 bg-[#0b0e16] px-4 py-3 text-center text-2xl font-black tracking-[0.45em] text-amber-300 placeholder-slate-600 outline-none focus:border-amber-400"
+          />
+          <p id="pinErrorMsg" class="mt-1.5 hidden text-center text-xs font-bold text-rose-400">
+            PIN incorrecto. Intenta nuevamente.
+          </p>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full cursor-pointer rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition hover:brightness-105 active:scale-95"
+        >
+          Desbloquear panel
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal del Panel de Administración del Propietario -->
+  <div id="ownerPanel" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 sm:p-5 backdrop-blur-xs overflow-y-auto" role="dialog" aria-modal="true" aria-label="Panel de administración">
+    <div class="my-auto w-full max-w-3xl rounded-3xl border border-amber-400/35 bg-[#111622] p-4 sm:p-6 shadow-2xl space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
+        <div>
+          <span class="inline-block rounded-full bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-300">PANEL DE PROPIETARIO</span>
+          <h2 class="mt-1 text-lg sm:text-xl font-black text-white">Gestionar Tasa, PIN y Menú</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="restoreDefaultBtn" class="cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10">Restaurar base</button>
+          <button type="button" id="lockOwnerBtn" class="cursor-pointer rounded-xl border border-amber-400/30 bg-amber-400/15 px-3 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-400/25">Bloquear</button>
+          <button type="button" id="closeAdminModalBtn" class="cursor-pointer rounded-xl border border-rose-500/30 bg-rose-500/15 px-3 py-1.5 text-xs font-bold text-rose-200 hover:bg-rose-500/25">Cerrar</button>
+        </div>
+      </div>
+
+      <!-- Bloque 1: Tasa de cambio USD -> VES, cambio de PIN y sincronización en la nube -->
+      <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div class="rounded-2xl border border-emerald-400/25 bg-[#0c1018] p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-emerald-300">
+              1. Tasa del Dólar (Bs. por $1)
+            </h3>
+            <span class="text-xs text-slate-400">Inmediato</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Escribe la tasa del día en Bolívares para recalcular automáticamente todo el menú que ven tus clientes.
+          </p>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 min-w-[140px]">
+              <span class="pointer-events-none absolute left-3 top-2.5 text-xs font-bold text-slate-400">Bs.</span>
+              <input
+                type="number"
+                id="rateInput"
+                step="0.01"
+                min="0.01"
+                placeholder="50.00"
+                class="w-full rounded-xl border border-emerald-400/35 bg-[#151b29] py-2 pl-9 pr-3 text-base font-extrabold text-white outline-none focus:border-emerald-400"
+              />
+            </div>
+            <button
+              type="button"
+              id="saveRateBtn"
+              class="cursor-pointer rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 px-4 py-2.5 text-sm font-extrabold text-slate-950 shadow-md shadow-emerald-500/20 transition hover:brightness-105 active:scale-95"
+            >
+              Guardar tasa
+            </button>
+          </div>
+
+          <!-- Cambio de PIN de seguridad -->
+          <div class="border-t border-white/10 pt-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="newPinInput" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">
+                Cambiar PIN de acceso
+              </label>
+              <span class="text-[11px] font-semibold text-slate-400">4 a 8 dígitos</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                id="newPinInput"
+                inputmode="numeric"
+                minlength="4"
+                maxlength="8"
+                placeholder="Nuevo PIN (ej. 4820)"
+                class="flex-1 min-w-[150px] rounded-xl border border-amber-400/30 bg-[#151b29] px-3 py-2 text-xs sm:text-sm font-bold text-white placeholder-slate-500 outline-none focus:border-amber-400"
+              />
+              <button
+                type="button"
+                id="saveNewPinBtn"
+                class="cursor-pointer rounded-xl border border-amber-400/40 bg-amber-400/20 px-3.5 py-2 text-xs font-extrabold text-amber-200 transition hover:bg-amber-400/30 active:scale-95"
+              >
+                Cambiar PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Configuración de nube -->
+        <div class="rounded-2xl border border-sky-400/25 bg-[#0c1018] p-4 space-y-2.5">
+          <h3 class="text-sm font-extrabold uppercase tracking-wider text-sky-300">2. Sincronización en Nube (Opcional)</h3>
+          <p class="text-xs text-slate-400">
+            Conecta tu URL de Firebase Realtime Database para que todos los clientes vean tus cambios al instante. Si queda vacío, usa <code class="text-slate-300">localStorage</code>.
+          </p>
+          <input
+            type="url"
+            id="cloudUrlInput"
+            placeholder="https://proyecto-default-rtdb.firebaseio.com"
+            class="w-full rounded-xl border border-white/15 bg-[#151b29] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-400"
+          />
+          <input
+            type="password"
+            id="cloudSecretInput"
+            placeholder="Secret / Auth token (opcional)"
+            class="w-full rounded-xl border border-white/10 bg-[#151b29] px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-400"
+          />
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" id="saveCloudBtn" class="cursor-pointer rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-extrabold text-slate-950 hover:bg-sky-400 active:scale-95">Conectar nube</button>
+            <button type="button" id="disconnectCloudBtn" class="cursor-pointer rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 hover:bg-white/10">Solo local</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agregar o editar plato -->
+      <form id="dishEditorForm" class="rounded-2xl border border-white/10 bg-[#0c1018] p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="dishEditorTitle" class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Agregar Nuevo Plato</h3>
+          <button type="button" id="cancelDishEditBtn" class="hidden cursor-pointer text-xs font-bold text-slate-400 hover:text-white">Cancelar edición</button>
+        </div>
+        <input type="hidden" id="editingDishId" />
+
+        <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+          <input type="text" id="formDishName" required placeholder="Nombre del plato" class="rounded-xl border border-white/15 bg-[#151b29] px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400" />
+          <input type="text" id="formDishCategory" required list="adminCatList" placeholder="Categoría (ej. Combos)" class="rounded-xl border border-white/15 bg-[#151b29] px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400" />
+          <input type="number" id="formDishPrice" step="0.01" min="0" required placeholder="Precio USD (ej. 5.50)" class="rounded-xl border border-white/15 bg-[#151b29] px-3 py-2 text-sm font-bold text-white placeholder-slate-500 outline-none focus:border-amber-400" />
+          <datalist id="adminCatList">
+            <option value="Combos"></option>
+            <option value="Entradas"></option>
+            <option value="Arroces"></option>
+            <option value="Platos"></option>
+            <option value="Sopas"></option>
+            <option value="Bebidas"></option>
+          </datalist>
+        </div>
+
+        <input type="text" id="formDishDesc" placeholder="Descripción breve del plato" class="w-full rounded-xl border border-white/15 bg-[#151b29] px-3 py-2 text-sm text-white placeholder-slate-500 outline-none focus:border-amber-400" />
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <label class="inline-flex cursor-pointer items-center gap-2 text-xs sm:text-sm font-semibold text-slate-200">
+            <input type="checkbox" id="formDishAvailable" checked class="h-4 w-4 rounded accent-emerald-400" />
+            <span>Disponible</span>
+          </label>
+          <button type="submit" id="saveDishSubmitBtn" class="cursor-pointer rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 px-4 py-2 text-xs sm:text-sm font-extrabold text-slate-950 hover:brightness-105 active:scale-95">
+            Guardar plato
+          </button>
+        </div>
+      </form>
+
+      <!-- Lista de platos -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Platos del Menú (<span id="adminDishesTotal">0</span>)</h3>
+        <div id="adminDishesList" class="divide-y divide-white/10 rounded-2xl border border-white/10 bg-[#0c1018] overflow-hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal QR -->
+  <div id="qrModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-label="Código QR del menú">
+    <div class="w-full max-w-sm rounded-3xl border border-violet-400/35 bg-[#131824] p-6 text-center shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="text-lg font-black text-white">QR del Menú Lumpieria</h2>
+        <button type="button" id="closeQrModalBtn" aria-label="Cerrar QR" class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white">✕</button>
+      </div>
+      <p class="mt-1 text-xs text-slate-400">Escanea este código para abrir el menú actualizado en cualquier celular.</p>
+
+      <div class="mt-4 flex justify-center">
+        <div class="rounded-2xl bg-white p-3.5 shadow-inner">
+          <img
+            id="qrImg"
+            src="https://placehold.co/210x210/ffffff/090b10?text=QR"
+            alt="Código QR del enlace actual"
+            width="210"
+            height="210"
+            onerror="this.src='https://placehold.co/210x210/ffffff/090b10?text=QR+Menu';"
+            class="h-48 w-48 sm:h-52 sm:w-52 object-contain"
+          />
+        </div>
+      </div>
+
+      <p id="currentPageUrlText" class="mt-3 rounded-xl border border-white/10 bg-[#0b0e16] px-3 py-2 text-[11px] font-medium text-slate-300 break-all"></p>
+
+      <div class="mt-4 flex gap-2">
+        <button type="button" id="copyUrlBtn" class="flex-1 cursor-pointer rounded-xl bg-violet-500 py-2.5 text-xs sm:text-sm font-extrabold text-white transition hover:bg-violet-400 active:scale-95">
+          Copiar enlace
+        </button>
+        <button type="button" id="closeQrFooterBtn" class="cursor-pointer rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs sm:text-sm font-bold text-slate-200 hover:bg-white/10">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div
+    id="toastMessage"
+    role="status"
+    aria-live="polite"
+    class="pointer-events-none fixed bottom-24 left-1/2 z-[60] hidden -translate-x-1/2 rounded-full border border-amber-400/40 bg-[#172033]/95 px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-2xl backdrop-blur-md"
+  ></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const DEFAULT_OWNER_PIN = "1234";
+      const LUMPIERIA_WHATSAPP = "584129978721";
+      const STORAGE_KEYS = {
+        menu: "lumpieria_qr_menu_items_v1",
+        rate: "lumpieria_qr_menu_rate_v1",
+        pin: "lumpieria_qr_owner_pin_v1",
+        updatedAt: "lumpieria_qr_menu_updated_v1",
+        cloudUrl: "lumpieria_qr_firebase_url_v1",
+        cloudSecret: "lumpieria_qr_firebase_secret_v1",
+        orderDraft: "lumpieria_qr_order_draft_v1"
+      };
+
+      const DEFAULT_DISHES = [
+        {
+          id: "d-1",
+          name: "Combo Lumpieria Especial",
+          category: "Combos",
+          priceUsd: 6.50,
+          desc: "Arroz especial al wok, 2 lumpias crujientes y refresco bien frío.",
+          available: true
+        },
+        {
+          id: "d-2",
+          name: "Ración de Lumpias (4 und)",
+          category: "Entradas",
+          priceUsd: 3.00,
+          desc: "Doradas al momento con salsa agridulce artesanal de la casa.",
+          available: true
+        },
+        {
+          id: "d-3",
+          name: "Arroz Frito con Camarón",
+          category: "Arroces",
+          priceUsd: 5.50,
+          desc: "Salteado al wok con camarones, vegetales frescos y toque oriental.",
+          available: true
+        },
+        {
+          id: "d-4",
+          name: "Chop Suey Mixto",
+          category: "Platos",
+          priceUsd: 6.00,
+          desc: "Pollo, res y vegetales crocantes en salsa sabrosa.",
+          available: true
+        },
+        {
+          id: "d-5",
+          name: "Sopa Wantán",
+          category: "Sopas",
+          priceUsd: 4.00,
+          desc: "Caldo caliente con wantanes rellenos y cebollín fresco.",
+          available: true
+        },
+        {
+          id: "d-6",
+          name: "Refresco / Bebida",
+          category: "Bebidas",
+          priceUsd: 1.50,
+          desc: "Bien fría para acompañar tu pedido en Barquisimeto.",
+          available: true
+        }
+      ];
+
+      const state = {
+        items: [],
+        rate: 50,
+        ownerPin: DEFAULT_OWNER_PIN,
+        updatedAt: "",
+        activeCategory: "Todos",
+        search: "",
+        unlocked: false,
+        cloudUrl: "",
+        cloudSecret: "",
+        pollId: null,
+        order: [],
+        customerName: "",
+        deliveryMode: "Delivery",
+        paymentMethod: "Pago Móvil",
+        deliveryAddress: ""
+      };
+
+      const dom = {
+        headerRateLabel: document.getElementById("headerRateLabel"),
+        subRateText: document.getElementById("subRateText"),
+        syncPill: document.getElementById("syncPill"),
+        syncDot: document.getElementById("syncDot"),
+        syncText: document.getElementById("syncText"),
+        categoryBar: document.getElementById("categoryBar"),
+        activeCategoryUnderline: document.getElementById("activeCategoryUnderline"),
+        searchInput: document.getElementById("searchInput"),
+        clearSearchBtn: document.getElementById("clearSearchBtn"),
+        sectionHeading: document.getElementById("sectionHeading"),
+        itemsCounterText: document.getElementById("itemsCounterText"),
+        dishesGrid: document.getElementById("dishesGrid"),
+        noResultsBox: document.getElementById("noResultsBox"),
+        resetAllFiltersBtn: document.getElementById("resetAllFiltersBtn"),
+        updatedTimestamp: document.getElementById("updatedTimestamp"),
+
+        headerOrderCount: document.getElementById("headerOrderCount"),
+        openOrderDrawerBtn: document.getElementById("openOrderDrawerBtn"),
+        bottomBarCount: document.getElementById("bottomBarCount"),
+        bottomBarUsd: document.getElementById("bottomBarUsd"),
+        bottomBarVes: document.getElementById("bottomBarVes"),
+        bottomViewOrderBtn: document.getElementById("bottomViewOrderBtn"),
+        bottomWaDirectLink: document.getElementById("bottomWaDirectLink"),
+
+        orderDrawer: document.getElementById("orderDrawer"),
+        orderBackdrop: document.getElementById("orderBackdrop"),
+        closeOrderDrawerBtn: document.getElementById("closeOrderDrawerBtn"),
+        clearOrderBtn: document.getElementById("clearOrderBtn"),
+        orderLinesList: document.getElementById("orderLinesList"),
+        orderForm: document.getElementById("orderForm"),
+        customerName: document.getElementById("customerName"),
+        deliveryMode: document.getElementById("deliveryMode"),
+        paymentMethod: document.getElementById("paymentMethod"),
+        addressFieldGroup: document.getElementById("addressFieldGroup"),
+        deliveryAddress: document.getElementById("deliveryAddress"),
+        drawerRateInfo: document.getElementById("drawerRateInfo"),
+        drawerTotalUsd: document.getElementById("drawerTotalUsd"),
+        drawerTotalVes: document.getElementById("drawerTotalVes"),
+
+        pinModal: document.getElementById("pinModal"),
+        closePinModalBtn: document.getElementById("closePinModalBtn"),
+        pinForm: document.getElementById("pinForm"),
+        pinInput: document.getElementById("pinInput"),
+        pinErrorMsg: document.getElementById("pinErrorMsg"),
+
+        ownerPanel: document.getElementById("ownerPanel"),
+        openOwnerBtn: document.getElementById("openOwnerBtn"),
+        ownerBtnLabel: document.getElementById("ownerBtnLabel"),
+        lockOwnerBtn: document.getElementById("lockOwnerBtn"),
+        closeAdminModalBtn: document.getElementById("closeAdminModalBtn"),
+        restoreDefaultBtn: document.getElementById("restoreDefaultBtn"),
+        rateInput: document.getElementById("rateInput"),
+        saveRateBtn: document.getElementById("saveRateBtn"),
+        newPinInput: document.getElementById("newPinInput"),
+        saveNewPinBtn: document.getElementById("saveNewPinBtn"),
+
+        cloudUrlInput: document.getElementById("cloudUrlInput"),
+        cloudSecretInput: document.getElementById("cloudSecretInput"),
+        saveCloudBtn: document.getElementById("saveCloudBtn"),
+        disconnectCloudBtn: document.getElementById("disconnectCloudBtn"),
+
+        dishEditorForm: document.getElementById("dishEditorForm"),
+        dishEditorTitle: document.getElementById("dishEditorTitle"),
+        cancelDishEditBtn: document.getElementById("cancelDishEditBtn"),
+        editingDishId: document.getElementById("editingDishId"),
+        formDishName: document.getElementById("formDishName"),
+        formDishCategory: document.getElementById("formDishCategory"),
+        formDishPrice: document.getElementById("formDishPrice"),
+        formDishDesc: document.getElementById("formDishDesc"),
+        formDishAvailable: document.getElementById("formDishAvailable"),
+        saveDishSubmitBtn: document.getElementById("saveDishSubmitBtn"),
+        adminDishesTotal: document.getElementById("adminDishesTotal"),
+        adminDishesList: document.getElementById("adminDishesList"),
+
+        openQrModalBtn: document.getElementById("openQrModalBtn"),
+        qrModal: document.getElementById("qrModal"),
+        closeQrModalBtn: document.getElementById("closeQrModalBtn"),
+        closeQrFooterBtn: document.getElementById("closeQrFooterBtn"),
+        qrImg: document.getElementById("qrImg"),
+        currentPageUrlText: document.getElementById("currentPageUrlText"),
+        copyUrlBtn: document.getElementById("copyUrlBtn"),
+        toastMessage: document.getElementById("toastMessage")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        dom.toastMessage.textContent = msg;
+        dom.toastMessage.classList.remove("hidden");
+        dom.toastMessage.classList.remove("bounce-pop");
+        void dom.toastMessage.offsetWidth;
+        dom.toastMessage.classList.add("bounce-pop");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toastMessage.classList.add("hidden");
+        }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function fmtUsd(num) {
+        const n = Number(num);
+        return "$" + (Number.isFinite(n) ? n.toFixed(2) : "0.00");
+      }
+
+      function fmtVes(usd) {
+        const total = (Number(usd) || 0) * (Number(state.rate) || 1);
+        return "Bs. " + total.toLocaleString("es-VE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function fmtRate() {
+        const r = Number(state.rate) || 1;
+        return "Bs. " + r.toLocaleString("es-VE", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + " / $";
+      }
+
+      function triggerBounce(target) {
+        if (!target) return;
+        target.classList.remove("bounce-pop");
+        void target.offsetWidth;
+        target.classList.add("bounce-pop");
+      }
+
+      function spawnFloatingPlusOne(card) {
+        if (!card) return;
+        const badge = document.createElement("span");
+        badge.textContent = "+1 Agregado";
+        badge.className = "floating-plus-one absolute top-3 right-3 z-10 rounded-full bg-emerald-400 px-2.5 py-0.5 text-xs font-black text-slate-950 shadow-lg";
+        card.appendChild(badge);
+        setTimeout(() => badge.remove(), 700);
+      }
+
+      function loadState() {
+        try {
+          const rawItems = JSON.parse(localStorage.getItem(STORAGE_KEYS.menu));
+          state.items = Array.isArray(rawItems) && rawItems.length
+            ? rawItems
+            : DEFAULT_DISHES.map((d) => ({ ...d }));
+        } catch (_) {
+          state.items = DEFAULT_DISHES.map((d) => ({ ...d }));
+        }
+
+        try {
+          const savedRate = parseFloat(localStorage.getItem(STORAGE_KEYS.rate));
+          state.rate = Number.isFinite(savedRate) && savedRate > 0 ? savedRate : 50;
+        } catch (_) {
+          state.rate = 50;
+        }
+
+        try {
+          const savedPin = (localStorage.getItem(STORAGE_KEYS.pin) || "").trim();
+          state.ownerPin = savedPin.length >= 4 ? savedPin : DEFAULT_OWNER_PIN;
+        } catch (_) {
+          state.ownerPin = DEFAULT_OWNER_PIN;
+        }
+
+        try {
+          state.updatedAt = localStorage.getItem(STORAGE_KEYS.updatedAt) || "";
+          state.cloudUrl = (localStorage.getItem(STORAGE_KEYS.cloudUrl) || "").trim();
+          state.cloudSecret = (localStorage.getItem(STORAGE_KEYS.cloudSecret) || "").trim();
+        } catch (_) {}
+
+        try {
+          const savedOrder = JSON.parse(localStorage.getItem(STORAGE_KEYS.orderDraft));
+          if (savedOrder && typeof savedOrder === "object") {
+            state.customerName = String(savedOrder.customerName || "");
+            state.deliveryMode = savedOrder.deliveryMode === "Retiro en local" ? "Retiro en local" : "Delivery";
+            const validPayments = ["Pago Móvil", "Efectivo USD", "Efectivo Bs.", "Punto / Biopago"];
+            state.paymentMethod = validPayments.includes(savedOrder.paymentMethod)
+              ? savedOrder.paymentMethod
+              : "Pago Móvil";
+            state.deliveryAddress = String(savedOrder.deliveryAddress || "");
+            if (Array.isArray(savedOrder.items)) {
+              state.order = savedOrder.items
+                .filter((row) => row && row.id && Number(row.qty) > 0)
+                .map((row) => ({ id: String(row.id), qty: Math.max(1, Math.floor(Number(row.qty))) }));
+            }
+          }
+        } catch (_) {}
+      }
+
+      function saveLocalMenu() {
+        state.updatedAt = new Date().toLocaleString("es-VE", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        try {
+          localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(state.items));
+          localStorage.setItem(STORAGE_KEYS.rate, String(state.rate));
+          localStorage.setItem(STORAGE_KEYS.pin, state.ownerPin);
+          localStorage.setItem(STORAGE_KEYS.updatedAt, state.updatedAt);
+        } catch (_) {}
+      }
+
+      function saveOrderState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.orderDraft, JSON.stringify({
+            items: state.order,
+            customerName: state.customerName,
+            deliveryMode: state.deliveryMode,
+            paymentMethod: state.paymentMethod,
+            deliveryAddress: state.deliveryAddress
+          }));
+        } catch (_) {}
+      }
+
+      function getCloudEndpoint() {
+        const clean = (state.cloudUrl || "").replace(/\/+$/, "");
+        if (!clean) return "";
+        const url = clean + "/lumpieria_bqto.json";
+        return state.cloudSecret ? url + "?auth=" + encodeURIComponent(state.cloudSecret) : url;
+      }
+
+      function updateSyncBadge(status, label) {
+        dom.syncPill.className = "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold";
+        dom.syncDot.className = "h-1.5 w-1.5 rounded-full";
+        if (status === "cloud") {
+          dom.syncPill.classList.add("border-sky-400/35", "bg-sky-500/15", "text-sky-200");
+          dom.syncDot.classList.add("bg-sky-400");
+        } else if (status === "warn") {
+          dom.syncPill.classList.add("border-amber-400/35", "bg-amber-500/15", "text-amber-200");
+          dom.syncDot.classList.add("bg-amber-400");
+        } else {
+          dom.syncPill.classList.add("border-emerald-400/30", "bg-emerald-500/10", "text-emerald-300");
+          dom.syncDot.classList.add("bg-emerald-400");
+        }
+        dom.syncText.textContent = label;
+      }
+
+      async function pushCloud(notifyUser = false) {
+        const endpoint = getCloudEndpoint();
+        if (!endpoint) return;
+        try {
+          const payload = {
+            items: state.items,
+            rate: state.rate,
+            ownerPin: state.ownerPin,
+            updatedAt: state.updatedAt || new Date().toISOString()
+          };
+          const res = await fetch(endpoint, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error("Status " + res.status);
+          updateSyncBadge("cloud", "Nube");
+          if (notifyUser) showToast("Guardado en la nube para todos");
+        } catch (_) {
+          updateSyncBadge("warn", "Local");
+          if (notifyUser) showToast("Sin conexión a nube; guardado local");
+        }
+      }
+
+      async function pullCloud(isInitial = false) {
+        const endpoint = getCloudEndpoint();
+        if (!endpoint) {
+          updateSyncBadge("local", "Local");
+          return;
+        }
+        try {
+          const res = await fetch(endpoint, { cache: "no-store" });
+          if (!res.ok) throw new Error("Status " + res.status);
+          const data = await res.json();
+          updateSyncBadge("cloud", "Nube");
+
+          if (data && typeof data === "object") {
+            let changed = false;
+            if (Array.isArray(data.items) && data.items.length) {
+              state.items = data.items;
+              changed = true;
+            }
+            const cloudRate = parseFloat(data.rate);
+            if (Number.isFinite(cloudRate) && cloudRate > 0) {
+              state.rate = cloudRate;
+              changed = true;
+            }
+            if (typeof data.ownerPin === "string" && data.ownerPin.trim().length >= 4) {
+              state.ownerPin = data.ownerPin.trim();
+              changed = true;
+            }
+            if (data.updatedAt) {
+              state.updatedAt = String(data.updatedAt);
+            }
+            if (changed) {
+              try {
+                localStorage.setItem(STORAGE_KEYS.menu, JSON.stringify(state.items));
+                localStorage.setItem(STORAGE_KEYS.rate, String(state.rate));
+                localStorage.setItem(STORAGE_KEYS.pin, state.ownerPin);
+              } catch (_) {}
+              renderAll();
+              if (!isInitial) showToast("Menú actualizado desde la nube");
+            }
+          }
+        } catch (_) {
+          updateSyncBadge("warn", "Local");
+        }
+      }
+
+      function setupCloudPolling() {
+        clearInterval(state.pollId);
+        if (!state.cloudUrl) {
+          updateSyncBadge("local", "Local");
+          return;
+        }
+        pullCloud(true);
+        state.pollId = setInterval(() => {
+          if (!state.unlocked) pullCloud(true);
+        }, 25000);
+      }
+
+      function persistChanges(syncCloud = true, notifyCloud = false) {
+        saveLocalMenu();
+        renderAll();
+        if (syncCloud && state.cloudUrl) {
+          pushCloud(notifyCloud);
+        }
+      }
+
+      function moveCategoryIndicator() {
+        const activeBtn = dom.categoryBar.querySelector('[aria-selected="true"]');
+        if (!activeBtn || !dom.activeCategoryUnderline) return;
+        const left = activeBtn.offsetLeft;
+        const width = activeBtn.offsetWidth;
+        dom.activeCategoryUnderline.style.width = width + "px";
+        dom.activeCategoryUnderline.style.transform = `translateX(${left}px)`;
+        activeBtn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+      }
+
+      function renderCategories() {
+        const cats = ["Todos", ...Array.from(new Set(state.items.map((i) => (i.category || "").trim()).filter(Boolean)))];
+        if (!cats.includes(state.activeCategory)) state.activeCategory = "Todos";
+
+        const indicator = dom.activeCategoryUnderline;
+        dom.categoryBar.innerHTML = "";
+
+        cats.forEach((cat) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.setAttribute("role", "tab");
+          const isActive = state.activeCategory === cat;
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+          btn.className = isActive
+            ? "category-pill shrink-0 cursor-pointer rounded-full bg-amber-400/20 border border-amber-400/50 px-4 py-1.5 text-xs sm:text-sm font-extrabold text-amber-200"
+            : "category-pill shrink-0 cursor-pointer rounded-full border border-white/10 bg-[#131824] px-4 py-1.5 text-xs sm:text-sm font-semibold text-slate-300 hover:border-white/25 hover:text-white";
+          btn.textContent = cat;
+          btn.addEventListener("click", () => {
+            state.activeCategory = cat;
+            renderCategories();
+            renderDishes();
+          });
+          dom.categoryBar.appendChild(btn);
+        });
+
+        dom.categoryBar.appendChild(indicator);
+        requestAnimationFrame(moveCategoryIndicator);
+      }
+
+      function renderDishes() {
+        const q = state.search.trim().toLowerCase();
+        const list = state.items.filter((item) => {
+          const matchCat = state.activeCategory === "Todos" || item.category === state.activeCategory;
+          const matchSearch = !q ||
+            (item.name || "").toLowerCase().includes(q) ||
+            (item.desc || "").toLowerCase().includes(q) ||
+            (item.category || "").toLowerCase().includes(q);
+          return matchCat && matchSearch;
+        });
+
+        dom.sectionHeading.textContent = state.activeCategory === "Todos" ? "Todos los Platos" : state.activeCategory;
+        dom.itemsCounterText.textContent = list.length === 1 ? "1 opción" : `${list.length} opciones`;
+        dom.dishesGrid.innerHTML = "";
+
+        if (!list.length) {
+          dom.noResultsBox.classList.remove("hidden");
+          return;
+        }
+        dom.noResultsBox.classList.add("hidden");
+
+        list.forEach((item, idx) => {
+          const available = item.available !== false;
+          const inOrder = state.order.find((o) => o.id === item.id);
+
+          const card = document.createElement("article");
+          card.className = "dish-card relative flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-[#171d2c] to-[#111520] p-4 sm:p-5" +
+            (available ? "" : " opacity-60");
+          card.style.animationDelay = Math.min(idx * 35, 210) + "ms";
+
+          const headerRow = document.createElement("div");
+          headerRow.className = "flex items-start justify-between gap-3";
+
+          const textCol = document.createElement("div");
+          const title = document.createElement("h3");
+          title.className = "text-base sm:text-lg font-extrabold text-white leading-snug";
+          title.textContent = item.name || "Plato";
+
+          const desc = document.createElement("p");
+          desc.className = "mt-1.5 text-xs sm:text-sm text-slate-400 leading-relaxed";
+          desc.textContent = item.desc || "";
+
+          textCol.appendChild(title);
+          if (item.desc) textCol.appendChild(desc);
+
+          const catBadge = document.createElement("span");
+          catBadge.className = available
+            ? "shrink-0 rounded-full border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-bold text-amber-300"
+            : "shrink-0 rounded-full border border-rose-500/30 bg-rose-500/15 px-2.5 py-1 text-[11px] font-bold text-rose-300";
+          catBadge.textContent = available ? (item.category || "Menú") : "Agotado";
+
+          headerRow.appendChild(textCol);
+          headerRow.appendChild(catBadge);
+
+          const priceBox = document.createElement("div");
+          priceBox.className = "flex items-baseline justify-between gap-2 rounded-xl border border-white/5 bg-[#0b0e16]/85 px-3.5 py-2.5";
+          priceBox.innerHTML = `
+            <span class="text-lg sm:text-xl font-black text-amber-300">${fmtUsd(item.priceUsd)}</span>
+            <span class="text-sm sm:text-base font-extrabold text-emerald-300">${fmtVes(item.priceUsd)}</span>
+          `;
+
+          const actionRow = document.createElement("div");
+          actionRow.className = "flex items-center justify-between gap-2";
+
+          const statusHint = document.createElement("span");
+          statusHint.className = "text-xs font-semibold text-slate-400";
+          statusHint.textContent = inOrder ? `En tu pedido: ${inOrder.qty}` : "Toca para sumar";
+
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          if (available) {
+            addBtn.className = "cursor-pointer rounded-xl bg-gradient-to-r from-emerald-400 to-green-500 px-4 py-2 text-xs font-black text-slate-950 shadow-md shadow-emerald-500/20 transition hover:brightness-105 active:scale-95";
+            addBtn.textContent = "+1 al pedido";
+            addBtn.addEventListener("click", () => {
+              addToOrder(item.id, card);
+            });
+          } else {
+            addBtn.disabled = true;
+            addBtn.className = "cursor-not-allowed rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-bold text-slate-500";
+            addBtn.textContent = "Agotado";
+          }
+
+          actionRow.appendChild(statusHint);
+          actionRow.appendChild(addBtn);
+
+          card.appendChild(headerRow);
+          card.appendChild(priceBox);
+          card.appendChild(actionRow);
+          dom.dishesGrid.appendChild(card);
+        });
+      }
+
+      function addToOrder(dishId, sourceCard) {
+        const dish = state.items.find((d) => d.id === dishId);
+        if (!dish || dish.available === false) {
+          showToast("Plato no disponible");
+          return;
+        }
+        const found = state.order.find((o) => o.id === dishId);
+        if (found) found.qty += 1;
+        else state.order.push({ id: dishId, qty: 1 });
+
+        saveOrderState();
+        renderDishes();
+        renderOrderDrawer();
+        spawnFloatingPlusOne(sourceCard);
+        triggerBounce(dom.headerOrderCount);
+        triggerBounce(dom.bottomBarCount);
+        showToast(`+1 ${dish.name}`);
+      }
+
+      function changeQty(dishId, delta) {
+        const idx = state.order.findIndex((o) => o.id === dishId);
+        if (idx === -1) return;
+        const next = state.order[idx].qty + delta;
+        if (next <= 0) state.order.splice(idx, 1);
+        else state.order[idx].qty = next;
+
+        saveOrderState();
+        renderDishes();
+        renderOrderDrawer();
+      }
+
+      function removeFromOrder(dishId) {
+        state.order = state.order.filter((o) => o.id !== dishId);
+        saveOrderState();
+        renderDishes();
+        renderOrderDrawer();
+      }
+
+      function clearOrder() {
+        state.order = [];
+        saveOrderState();
+        renderDishes();
+        renderOrderDrawer();
+        showToast("Pedido vaciado");
+      }
+
+      function getOrderLines() {
+        return state.order
+          .map((entry) => {
+            const dish = state.items.find((d) => d.id === entry.id);
+            if (!dish) return null;
+            const unitUsd = Number(dish.priceUsd) || 0;
+            const subtotalUsd = unitUsd * entry.qty;
+            return {
+              id: dish.id,
+              name: dish.name,
+              qty: entry.qty,
+              unitUsd,
+              subtotalUsd
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function buildWhatsAppText() {
+        const lines = getOrderLines();
+        const totalUsd = lines.reduce((acc, l) => acc + l.subtotalUsd, 0);
+        const name = (state.customerName || "").trim();
+        const delivery = state.deliveryMode;
+        const payment = state.paymentMethod;
+        const address = (state.deliveryAddress || "").trim();
+
+        const msg = [
+          "*PEDIDO LUMPIERIA (BARQUISIMETO)*",
+          `Cliente: ${name || "Por confirmar"}`,
+          `Entrega: ${delivery}`
+        ];
+        if (delivery === "Delivery") {
+          msg.push(`Dirección: ${address || "Por confirmar"}`);
+        }
+        msg.push(`Pago: ${payment}`);
+        msg.push(`Tasa: ${fmtRate()}`);
+        msg.push("");
+        msg.push("*Productos:*");
+        if (lines.length) {
+          lines.forEach((l) => {
+            msg.push(`• ${l.qty}x ${l.name} — ${fmtUsd(l.subtotalUsd)} (${fmtVes(l.subtotalUsd)})`);
+          });
+        } else {
+          msg.push("• (Selecciona tus platos en el menú)");
+        }
+        msg.push("");
+        msg.push(`*TOTAL: ${fmtUsd(totalUsd)} / ${fmtVes(totalUsd)}*`);
+        return msg.join("\n");
+      }
+
+      function renderOrderDrawer() {
+        const lines = getOrderLines();
+        const totalQty = lines.reduce((acc, l) => acc + l.qty, 0);
+        const totalUsd = lines.reduce((acc, l) => acc + l.subtotalUsd, 0);
+
+        dom.headerOrderCount.textContent = String(totalQty);
+        dom.bottomBarCount.textContent = String(totalQty);
+        dom.bottomBarUsd.textContent = fmtUsd(totalUsd);
+        dom.bottomBarVes.textContent = fmtVes(totalUsd);
+        dom.bottomWaDirectLink.href = `https://wa.me/${LUMPIERIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppText())}`;
+
+        dom.drawerRateInfo.textContent = fmtRate();
+        dom.drawerTotalUsd.textContent = fmtUsd(totalUsd);
+        dom.drawerTotalVes.textContent = fmtVes(totalUsd);
+
+        dom.customerName.value = state.customerName;
+        dom.deliveryMode.value = state.deliveryMode;
+        dom.paymentMethod.value = state.paymentMethod;
+        dom.deliveryAddress.value = state.deliveryAddress;
+        dom.addressFieldGroup.classList.toggle("hidden", state.deliveryMode !== "Delivery");
+
+        dom.orderLinesList.innerHTML = "";
+        if (!lines.length) {
+          dom.orderLinesList.innerHTML = `
+            <div class="flex h-full min-h-[160px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#0b0e16] p-6 text-center">
+              <p class="text-sm font-bold text-slate-300">Tu pedido está vacío</p>
+              <p class="mt-1 text-xs text-slate-400">Agrega platos desde el menú para enviar tu orden por WhatsApp.</p>
+            </div>
+          `;
+          return;
+        }
+
+        lines.forEach((line) => {
+          const itemBox = document.createElement("div");
+          itemBox.className = "flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#141b29] p-3 sm:flex-row sm:items-center sm:justify-between";
+
+          itemBox.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-white truncate">${escapeHtml(line.name)}</div>
+              <div class="text-xs text-slate-400">
+                <span class="font-bold text-amber-300">${fmtUsd(line.subtotalUsd)}</span>
+                <span class="font-bold text-emerald-300">(${fmtVes(line.subtotalUsd)})</span>
+              </div>
+            </div>
+          `;
+
+          const ctrls = document.createElement("div");
+          ctrls.className = "flex items-center justify-end gap-1.5 shrink-0";
+
+          const dec = document.createElement("button");
+          dec.type = "button";
+          dec.setAttribute("aria-label", "Restar");
+          dec.className = "h-8 w-8 cursor-pointer rounded-lg border border-white/15 bg-white/5 text-sm font-black text-white hover:bg-white/15 active:scale-95";
+          dec.textContent = "−";
+          dec.addEventListener("click", () => changeQty(line.id, -1));
+
+          const qty = document.createElement("span");
+          qty.className = "min-w-[22px] text-center text-sm font-black text-white";
+          qty.textContent = String(line.qty);
+
+          const inc = document.createElement("button");
+          inc.type = "button";
+          inc.setAttribute("aria-label", "Sumar");
+          inc.className = "h-8 w-8 cursor-pointer rounded-lg border border-emerald-400/35 bg-emerald-500/15 text-sm font-black text-emerald-200 hover:bg-emerald-500/25 active:scale-95";
+          inc.textContent = "+";
+          inc.addEventListener("click", () => changeQty(line.id, 1));
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "ml-1 h-8 cursor-pointer rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 text-xs font-bold text-rose-300 hover:bg-rose-500/20 active:scale-95";
+          del.textContent = "Quitar";
+          del.addEventListener("click", () => removeFromOrder(line.id));
+
+          ctrls.appendChild(dec);
+          ctrls.appendChild(qty);
+          ctrls.appendChild(inc);
+          ctrls.appendChild(del);
+          itemBox.appendChild(ctrls);
+          dom.orderLinesList.appendChild(itemBox);
+        });
+      }
+
+      function openOrderDrawer() {
+        renderOrderDrawer();
+        dom.orderDrawer.classList.remove("pointer-events-none");
+        dom.orderDrawer.classList.add("drawer-open");
+      }
+
+      function closeOrderDrawer() {
+        dom.orderDrawer.classList.remove("drawer-open");
+        setTimeout(() => {
+          if (!dom.orderDrawer.classList.contains("drawer-open")) {
+            dom.orderDrawer.classList.add("pointer-events-none");
+          }
+        }, 280);
+      }
+
+      function renderAdminList() {
+        dom.adminDishesTotal.textContent = String(state.items.length);
+        dom.adminDishesList.innerHTML = "";
+
+        state.items.forEach((item) => {
+          const isAvail = item.available !== false;
+          const row = document.createElement("div");
+          row.className = "flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center sm:justify-between";
+
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="text-sm font-extrabold text-white">${escapeHtml(item.name)}</strong>
+                <span class="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-300">${escapeHtml(item.category || "General")}</span>
+                <span class="rounded-md px-2 py-0.5 text-[11px] font-bold ${isAvail ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">${isAvail ? "Disponible" : "Agotado"}</span>
+              </div>
+              <div class="mt-1 text-xs font-bold text-amber-300">${fmtUsd(item.priceUsd)} <span class="text-emerald-300">(${fmtVes(item.priceUsd)})</span></div>
+            </div>
+          `;
+
+          const btns = document.createElement("div");
+          btns.className = "flex flex-wrap items-center gap-1.5 shrink-0";
+
+          const toggleAvail = document.createElement("button");
+          toggleAvail.type = "button";
+          toggleAvail.className = "cursor-pointer rounded-xl border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-bold text-slate-200 hover:bg-white/10";
+          toggleAvail.textContent = isAvail ? "Agotar" : "Activar";
+          toggleAvail.addEventListener("click", () => {
+            item.available = !isAvail;
+            persistChanges(true, false);
+            renderAdminList();
+          });
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "cursor-pointer rounded-xl border border-amber-400/35 bg-amber-400/15 px-2.5 py-1.5 text-xs font-bold text-amber-200 hover:bg-amber-400/25";
+          editBtn.textContent = "Editar";
+          editBtn.addEventListener("click", () => {
+            dom.editingDishId.value = item.id;
+            dom.formDishName.value = item.name || "";
+            dom.formDishCategory.value = item.category || "";
+            dom.formDishPrice.value = Number(item.priceUsd || 0).toFixed(2);
+            dom.formDishDesc.value = item.desc || "";
+            dom.formDishAvailable.checked = item.available !== false;
+            dom.dishEditorTitle.textContent = "Editar Plato";
+            dom.saveDishSubmitBtn.textContent = "Actualizar plato";
+            dom.cancelDishEditBtn.classList.remove("hidden");
+            dom.formDishName.focus();
+          });
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "cursor-pointer rounded-xl border border-rose-500/35 bg-rose-500/15 px-2.5 py-1.5 text-xs font-bold text-rose-300 hover:bg-rose-500/25";
+          delBtn.textContent = "Borrar";
+          delBtn.addEventListener("click", () => {
+            state.items = state.items.filter((x) => x.id !== item.id);
+            if (dom.editingDishId.value === item.id) resetDishEditor();
+            persistChanges(true, false);
+            renderAdminList();
+            showToast("Plato eliminado");
+          });
+
+          btns.appendChild(toggleAvail);
+          btns.appendChild(editBtn);
+          btns.appendChild(delBtn);
+          row.appendChild(btns);
+          dom.adminDishesList.appendChild(row);
+        });
+      }
+
+      function resetDishEditor() {
+        dom.editingDishId.value = "";
+        dom.dishEditorForm.reset();
+        dom.formDishAvailable.checked = true;
+        dom.dishEditorTitle.textContent = "Agregar Nuevo Plato";
+        dom.saveDishSubmitBtn.textContent = "Guardar plato";
+        dom.cancelDishEditBtn.classList.add("hidden");
+      }
+
+      function openAdminFlow() {
+        if (state.unlocked) {
+          openOwnerPanelModal();
+          return;
+        }
+        dom.pinInput.value = "";
+        dom.pinErrorMsg.classList.add("hidden");
+        dom.pinModal.classList.remove("hidden");
+        dom.pinModal.classList.add("flex");
+        setTimeout(() => dom.pinInput.focus(), 60);
+      }
+
+      function unlockOwnerPanel() {
+        state.unlocked = true;
+        dom.pinModal.classList.add("hidden");
+        dom.pinModal.classList.remove("flex");
+        renderRateLabels();
+        openOwnerPanelModal();
+        showToast("Panel desbloqueado");
+      }
+
+      function lockOwnerPanel() {
+        state.unlocked = false;
+        closeOwnerPanelModal();
+        renderRateLabels();
+        showToast("Panel bloqueado");
+      }
+
+      function openOwnerPanelModal() {
+        dom.rateInput.value = Number(state.rate || 50).toFixed(2);
+        dom.cloudUrlInput.value = state.cloudUrl;
+        dom.cloudSecretInput.value = state.cloudSecret;
+        renderAdminList();
+        dom.ownerPanel.classList.remove("hidden");
+        dom.ownerPanel.classList.add("flex");
+      }
+
+      function closeOwnerPanelModal() {
+        dom.ownerPanel.classList.add("hidden");
+        dom.ownerPanel.classList.remove("flex");
+      }
+
+      function renderRateLabels() {
+        dom.headerRateLabel.textContent = fmtRate();
+        dom.subRateText.textContent = fmtRate();
+        dom.drawerRateInfo.textContent = fmtRate();
+        dom.rateInput.value = Number(state.rate || 50).toFixed(2);
+        dom.updatedTimestamp.textContent = state.updatedAt ? `Actualizado: ${state.updatedAt}` : "Menú listo";
+        dom.ownerBtnLabel.textContent = state.unlocked ? "Editar ✓" : "Editar";
+      }
+
+      function renderAll() {
+        renderRateLabels();
+        renderCategories();
+        renderDishes();
+        renderOrderDrawer();
+        if (state.unlocked) renderAdminList();
+      }
+
+      // Eventos
+      dom.openOrderDrawerBtn.addEventListener("click", openOrderDrawer);
+      dom.bottomViewOrderBtn.addEventListener("click", openOrderDrawer);
+      dom.closeOrderDrawerBtn.addEventListener("click", closeOrderDrawer);
+      dom.orderBackdrop.addEventListener("click", closeOrderDrawer);
+      dom.clearOrderBtn.addEventListener("click", clearOrder);
+
+      dom.customerName.addEventListener("input", (e) => {
+        state.customerName = e.target.value;
+        saveOrderState();
+        renderOrderDrawer();
+      });
+      dom.deliveryMode.addEventListener("change", (e) => {
+        state.deliveryMode = e.target.value;
+        dom.addressFieldGroup.classList.toggle("hidden", state.deliveryMode !== "Delivery");
+        saveOrderState();
+        renderOrderDrawer();
+      });
+      dom.paymentMethod.addEventListener("change", (e) => {
+        state.paymentMethod = e.target.value;
+        saveOrderState();
+        renderOrderDrawer();
+      });
+      dom.deliveryAddress.addEventListener("input", (e) => {
+        state.deliveryAddress = e.target.value;
+        saveOrderState();
+        renderOrderDrawer();
+      });
+
+      dom.orderForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const lines = getOrderLines();
+        if (!lines.length) {
+          showToast("Agrega al menos un plato al pedido");
+          return;
+        }
+        const name = (dom.customerName.value || "").trim();
+        if (!name) {
+          showToast("Escribe tu nombre o referencia");
+          dom.customerName.focus();
+          return;
+        }
+        state.customerName = name;
+        state.deliveryMode = dom.deliveryMode.value;
+        state.paymentMethod = dom.paymentMethod.value;
+        state.deliveryAddress = (dom.deliveryAddress.value || "").trim();
+        saveOrderState();
+
+        const url = `https://wa.me/${LUMPIERIA_WHATSAPP}?text=${encodeURIComponent(buildWhatsAppText())}`;
+        showToast("Abriendo WhatsApp...");
+        window.open(url, "_blank", "noopener,noreferrer");
+      });
+
+      dom.openOwnerBtn.addEventListener("click", openAdminFlow);
+      dom.closePinModalBtn.addEventListener("click", () => {
+        dom.pinModal.classList.add("hidden");
+        dom.pinModal.classList.remove("flex");
+      });
+      dom.pinModal.addEventListener("click", (e) => {
+        if (e.target === dom.pinModal) {
+          dom.pinModal.classList.add("hidden");
+          dom.pinModal.classList.remove("flex");
+        }
+      });
+
+      dom.pinForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const entered = dom.pinInput.value.trim();
+        if (entered === state.ownerPin) {
+          unlockOwnerPanel();
+        } else {
+          dom.pinErrorMsg.classList.remove("hidden");
+          dom.pinInput.select();
+        }
+      });
+
+      dom.lockOwnerBtn.addEventListener("click", lockOwnerPanel);
+      dom.closeAdminModalBtn.addEventListener("click", closeOwnerPanelModal);
+      dom.ownerPanel.addEventListener("click", (e) => {
+        if (e.target === dom.ownerPanel) closeOwnerPanelModal();
+      });
+
+      dom.saveRateBtn.addEventListener("click", () => {
+        const nextRate = parseFloat(dom.rateInput.value);
+        if (!Number.isFinite(nextRate) || nextRate <= 0) {
+          showToast("Ingresa una tasa válida mayor a 0");
+          return;
+        }
+        state.rate = Number(nextRate.toFixed(2));
+        persistChanges(true, true);
+        showToast("Tasa actualizada a Bs. " + state.rate.toFixed(2));
+      });
+
+      dom.saveNewPinBtn.addEventListener("click", () => {
+        const nextPin = (dom.newPinInput.value || "").trim();
+        if (!/^\d{4,8}$/.test(nextPin)) {
+          showToast("El nuevo PIN debe tener entre 4 y 8 números");
+          dom.newPinInput.focus();
+          return;
+        }
+        state.ownerPin = nextPin;
+        dom.newPinInput.value = "";
+        persistChanges(true, false);
+        showToast("Nuevo PIN guardado correctamente");
+      });
+
+      dom.saveCloudBtn.addEventListener("click", async () => {
+        state.cloudUrl = (dom.cloudUrlInput.value || "").trim().replace(/\/+$/, "");
+        state.cloudSecret = (dom.cloudSecretInput.value || "").trim();
+        try {
+          localStorage.setItem(STORAGE_KEYS.cloudUrl, state.cloudUrl);
+          localStorage.setItem(STORAGE_KEYS.cloudSecret, state.cloudSecret);
+        } catch (_) {}
+        if (!state.cloudUrl) {
+          setupCloudPolling();
+          showToast("Modo local activo");
+          return;
+        }
+        setupCloudPolling();
+        await pushCloud(true);
+      });
+
+      dom.disconnectCloudBtn.addEventListener("click", () => {
+        state.cloudUrl = "";
+        state.cloudSecret = "";
+        dom.cloudUrlInput.value = "";
+        dom.cloudSecretInput.value = "";
+        try {
+          localStorage.removeItem(STORAGE_KEYS.cloudUrl);
+          localStorage.removeItem(STORAGE_KEYS.cloudSecret);
+        } catch (_) {}
+        setupCloudPolling();
+        showToast("Usando almacenamiento local");
+      });
+
+      dom.dishEditorForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = (dom.formDishName.value || "").trim();
+        const category = (dom.formDishCategory.value || "").trim() || "General";
+        const priceUsd = parseFloat(dom.formDishPrice.value);
+        const desc = (dom.formDishDesc.value || "").trim();
+        const available = dom.formDishAvailable.checked;
+
+        if (!name || !Number.isFinite(priceUsd) || priceUsd < 0) {
+          showToast("Completa nombre y precio válido en USD");
+          return;
+        }
+
+        const editId = (dom.editingDishId.value || "").trim();
+        if (editId) {
+          const i = state.items.findIndex((x) => x.id === editId);
+          if (i !== -1) {
+            state.items[i] = {
+              ...state.items[i],
+              name,
+              category,
+              priceUsd: Number(priceUsd.toFixed(2)),
+              desc,
+              available
+            };
+          }
+          showToast("Plato actualizado");
+        } else {
+          state.items.push({
+            id: "d-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+            name,
+            category,
+            priceUsd: Number(priceUsd.toFixed(2)),
+            desc,
+            available
+          });
+          showToast("Plato agregado");
+        }
+
+        resetDishEditor();
+        persistChanges(true, false);
+        renderAdminList();
+      });
+
+      dom.cancelDishEditBtn.addEventListener("click", resetDishEditor);
+
+      dom.restoreDefaultBtn.addEventListener("click", () => {
+        state.items = DEFAULT_DISHES.map((d) => ({ ...d }));
+        resetDishEditor();
+        persistChanges(true, false);
+        renderAdminList();
+        showToast("Menú base restaurado");
+      });
+
+      dom.searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value || "";
+        dom.clearSearchBtn.classList.toggle("hidden", !state.search.length);
+        renderDishes();
+      });
+
+      dom.clearSearchBtn.addEventListener("click", () => {
+        state.search = "";
+        dom.searchInput.value = "";
+        dom.clearSearchBtn.classList.add("hidden");
+        renderDishes();
+      });
+
+      dom.resetAllFiltersBtn.addEventListener("click", () => {
+        state.activeCategory = "Todos";
+        state.search = "";
+        dom.searchInput.value = "";
+        dom.clearSearchBtn.classList.add("hidden");
+        renderCategories();
+        renderDishes();
+      });
+
+      dom.openQrModalBtn.addEventListener("click", () => {
+        const url = window.location.href;
+        dom.currentPageUrlText.textContent = url;
+        dom.qrImg.src =
+          "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=" +
+          encodeURIComponent(url);
+        dom.qrModal.classList.remove("hidden");
+        dom.qrModal.classList.add("flex");
+      });
+
+      function closeQr() {
+        dom.qrModal.classList.add("hidden");
+        dom.qrModal.classList.remove("flex");
+      }
+      dom.closeQrModalBtn.addEventListener("click", closeQr);
+      dom.closeQrFooterBtn.addEventListener("click", closeQr);
+      dom.qrModal.addEventListener("click", (e) => {
+        if (e.target === dom.qrModal) closeQr();
+      });
+
+      dom.copyUrlBtn.addEventListener("click", () => {
+        const url = window.location.href;
+        const helper = document.createElement("textarea");
+        helper.value = url;
+        helper.setAttribute("readonly", "");
+        helper.style.position = "fixed";
+        helper.style.opacity = "0";
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          document.execCommand("copy");
+          showToast("Enlace copiado");
+        } catch (_) {
+          showToast("Copia el enlace de la barra superior");
+        }
+        document.body.removeChild(helper);
+      });
+
+      window.addEventListener("resize", moveCategoryIndicator);
+
+      loadState();
+      renderAll();
+      setupCloudPolling();
+    })();
+  </script>
+</body>
+        </html>
