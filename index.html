@@ -45,14 +45,18 @@
       overflow-x: hidden;
     }
 
+    body.is-locked {
+      overflow: hidden;
+    }
+
     /* ================= BLOQUEO DE ACCESO INICIAL ================= */
     .lock-screen {
       position: fixed;
       inset: 0;
-      z-index: 999;
+      z-index: 9999;
       background:
-        radial-gradient(circle at top, rgba(245, 158, 11, 0.16), transparent 45%),
-        radial-gradient(circle at bottom right, rgba(220, 38, 38, 0.18), transparent 45%),
+        radial-gradient(circle at top, rgba(245, 158, 11, 0.18), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(220, 38, 38, 0.2), transparent 45%),
         #0d0908;
       display: flex;
       align-items: center;
@@ -68,10 +72,10 @@
       width: 100%;
       max-width: 410px;
       background: linear-gradient(180deg, #211815, #16100f);
-      border: 1px solid rgba(245, 158, 11, 0.45);
+      border: 1px solid rgba(245, 158, 11, 0.5);
       border-radius: 20px;
       padding: 24px 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
       text-align: center;
     }
 
@@ -1038,7 +1042,7 @@
     }
   </style>
 </head>
-<body>
+<body class="is-locked">
   <!-- ================= PANTALLA DE CLAVE INICIAL ================= -->
   <section class="lock-screen" id="pantallaClaveInicial" aria-label="Acceso restringido con clave">
     <div class="lock-card">
@@ -1355,6 +1359,9 @@
           <button class="btn btn-red btn-sm" id="btnResetMenu" type="button">
             🔄 Sincronizar con GitHub (restaurar original)
           </button>
+          <button class="btn btn-gold btn-sm" id="btnBloquearApp" type="button">
+            🔒 Bloquear Menú con Clave
+          </button>
         </div>
       </div>
     </div>
@@ -1370,7 +1377,6 @@
 
     // =========================================================================
     // 1. MOSTRAR BOLÍVARES (SÍ / NO)
-    // Siempre manda al cargar la página sin que localStorage viejo lo anule.
     // =========================================================================
     const MOSTRAR_BOLIVARES_CONFIG = {
       mostrarBolivares: true
@@ -1378,10 +1384,9 @@
 
     // =========================================================================
     // 2. TASA DEL DÓLAR
-    // Cambia `tasaInicialBs` aquí y se aplicará al cargar/recargar.
     // =========================================================================
     const TASA_DOLAR_CONFIG = {
-      tasaInicialBs: 939.32,
+      tasaInicialBs: 50.00
     };
 
     // =========================================================================
@@ -1389,7 +1394,7 @@
     // =========================================================================
     const CONFIG_GITHUB = {
       telefonoWhatsapp: "584129978721",
-      versionMenu: "2026-12-v9",
+      versionMenu: "2026-12-v10",
       pinAdmin: "1234",
       nombreNegocio: "Lumpieria",
       subtitulo: "Menú Digital & Pedidos · Barquisimeto · @lumpieria",
@@ -1956,14 +1961,15 @@
     // ESTADO Y ALMACENAMIENTO LOCAL
     // =========================================================================
     const STORAGE_KEYS = {
-      version: "lumpieria_v3_ver",
-      menu: "lumpieria_v3_menu",
-      tasa: "lumpieria_v3_tasa",
-      mostrarBs: "lumpieria_v3_mostrar_bs",
-      telNegocio: "lumpieria_v3_tel_negocio",
-      cliente: "lumpieria_v3_cliente"
+      version: "lumpieria_v4_ver",
+      menu: "lumpieria_v4_menu",
+      tasa: "lumpieria_v4_tasa",
+      mostrarBs: "lumpieria_v4_mostrar_bs",
+      telNegocio: "lumpieria_v4_tel_negocio",
+      cliente: "lumpieria_v4_cliente"
     };
 
+    // Nunca se persiste el estado de desbloqueo: cada carga exige CLAVE_ACCESO_INICIAL.
     let accesoDesbloqueado = false;
     let platos = [];
     let tasaBs = Number(TASA_DOLAR_CONFIG.tasaInicialBs) || 50.00;
@@ -2143,29 +2149,6 @@
           await Promise.all(keys.map((k) => window.caches.delete(k)));
         }
       } catch (err) {}
-    }
-
-    function verificarYForzarActualizacionVersion() {
-      try {
-        const versionActual = String(CONFIG_GITHUB.versionMenu || "").trim();
-        if (!versionActual) return false;
-
-        const versionVista = localStorage.getItem(STORAGE_KEYS.version);
-        const params = new URLSearchParams(window.location.search);
-        const vParam = params.get("v");
-
-        if (versionVista && versionVista !== versionActual && vParam !== versionActual) {
-          localStorage.removeItem(STORAGE_KEYS.menu);
-          localStorage.removeItem(STORAGE_KEYS.tasa);
-          localStorage.removeItem(STORAGE_KEYS.mostrarBs);
-          localStorage.removeItem(STORAGE_KEYS.telNegocio);
-          params.set("v", versionActual);
-          const nuevaUrl = `${window.location.pathname}?${params.toString()}${window.location.hash}`;
-          window.location.replace(nuevaUrl);
-          return true;
-        }
-      } catch (err) {}
-      return false;
     }
 
     function sincronizarDesdeGitHub(limpiarCarrito) {
@@ -3047,8 +3030,29 @@
     // =========================================================================
     // CLAVE INICIAL Y EVENTOS
     // =========================================================================
+    function activarPantallaBloqueo() {
+      accesoDesbloqueado = false;
+      document.body.classList.add("is-locked");
+      document.querySelectorAll(".modal-backdrop").forEach((m) => {
+        m.classList.remove("open");
+        m.setAttribute("aria-hidden", "true");
+      });
+      const pantallaClave = document.getElementById("pantallaClaveInicial");
+      const inputClave = document.getElementById("inputClaveAcceso");
+      if (pantallaClave) {
+        pantallaClave.classList.remove("unlocked");
+        pantallaClave.setAttribute("aria-hidden", "false");
+      }
+      ocultarMensaje("claveFeedback");
+      if (inputClave) {
+        inputClave.value = "";
+        setTimeout(() => inputClave.focus(), 60);
+      }
+    }
+
     function completarDesbloqueoApp() {
       accesoDesbloqueado = true;
+      document.body.classList.remove("is-locked");
       const pantallaClave = document.getElementById("pantallaClaveInicial");
       if (pantallaClave) {
         pantallaClave.classList.add("unlocked");
@@ -3282,6 +3286,10 @@
         mostrarMensaje("adminFeedback", "Sincronizado con el código fuente de GitHub.", "ok");
       });
 
+      document.getElementById("btnBloquearApp").addEventListener("click", () => {
+        activarPantallaBloqueo();
+      });
+
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => cerrarModal(btn.dataset.close));
       });
@@ -3294,23 +3302,23 @@
           }
         });
       });
+
+      window.addEventListener("pageshow", () => {
+        if (!accesoDesbloqueado) {
+          activarPantallaBloqueo();
+        }
+      });
     }
 
     // =========================================================================
     // ARRANQUE DE LA APLICACIÓN
     // =========================================================================
     (async function iniciarApp() {
+      // Garantiza que nunca se redirija ni se omita el bloqueo por caché o versión
+      activarPantallaBloqueo();
       await limpiarCachesNavegador();
-      if (verificarYForzarActualizacionVersion()) {
-        return;
-      }
       cargarEstadoInicial();
       inicializarEventos();
-
-      const inputClave = document.getElementById("inputClaveAcceso");
-      if (inputClave) {
-        setTimeout(() => inputClave.focus(), 60);
-      }
     })();
   </script>
 </body>
