@@ -1166,6 +1166,168 @@
     .bombillo-navidad:nth-child(4) { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; animation-delay: 0.75s; }
     .bombillo-navidad:nth-child(5) { background: #f43f5e; box-shadow: 0 0 8px #f43f5e; animation-delay: 1s; }
 
+    /* ================= MODO TV PANTALLA COMPLETA ================= */
+    .tv-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 85;
+      background:
+        radial-gradient(circle at top right, rgba(220, 38, 38, 0.24), transparent 38%),
+        radial-gradient(circle at bottom left, rgba(22, 163, 74, 0.22), transparent 40%),
+        radial-gradient(circle at top left, rgba(245, 158, 11, 0.18), transparent 42%),
+        #0c0807;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px 24px 36px;
+    }
+
+    .tv-overlay.open {
+      display: flex;
+    }
+
+    .tv-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: linear-gradient(90deg, rgba(153, 27, 27, 0.45), rgba(20, 83, 45, 0.45), rgba(180, 83, 9, 0.45));
+      border: 2px solid rgba(251, 191, 36, 0.65);
+      border-radius: 20px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    .tv-brand-title {
+      font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: 0.4px;
+    }
+
+    .tv-brand-sub {
+      font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+      color: #fef3c7;
+      opacity: 0.92;
+    }
+
+    .tv-filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tv-filtro-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: clamp(0.88rem, 1.15vw, 1.08rem);
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .tv-filtro-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .tv-filtro-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #140f0a;
+      border-color: #fde68a;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .tv-seccion {
+      margin-bottom: 24px;
+    }
+
+    .tv-seccion-titulo {
+      font-size: clamp(1.2rem, 1.9vw, 1.75rem);
+      font-weight: 900;
+      color: #fbbf24;
+      border-bottom: 2px solid rgba(251, 191, 36, 0.45);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tv-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .tv-card {
+      background: linear-gradient(180deg, #211815, #150f0e);
+      border: 2px solid rgba(251, 191, 36, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .tv-card.agotado {
+      opacity: 0.45;
+      border-color: var(--red);
+    }
+
+    .tv-card-nombre {
+      font-size: clamp(1.05rem, 1.45vw, 1.32rem);
+      font-weight: 900;
+      color: #fffbeb;
+      margin-bottom: 4px;
+    }
+
+    .tv-card-desc {
+      font-size: clamp(0.84rem, 1.05vw, 0.98rem);
+      color: #d6c8bf;
+    }
+
+    .tv-card-ejemplos {
+      margin-top: 6px;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      color: #fde68a;
+    }
+
+    .tv-card-precio {
+      text-align: right;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 14px;
+      padding: 8px 12px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tv-card-usd {
+      font-size: clamp(1.15rem, 1.7vw, 1.55rem);
+      font-weight: 900;
+      color: #fbbf24;
+    }
+
+    .tv-card-bs {
+      font-size: clamp(0.82rem, 1.05vw, 0.98rem);
+      font-weight: 800;
+      color: #34d399;
+    }
+
     @media (max-width: 620px) {
       .row-2 {
         grid-template-columns: 1fr;
@@ -1227,6 +1389,7 @@
           <span id="chipClienteTexto">👤 Invitado · Registra tus datos ✏️</span>
         </button>
         <span class="chip" id="badgeTasa">💱 Tasa: Bs. 0,00</span>
+        <button class="btn btn-gold btn-sm" id="btnModoTv" type="button">📺 Modo TV</button>
         <button class="btn btn-sm" id="btnAdmin" type="button">⚙️ Admin</button>
       </div>
     </div>
@@ -1587,6 +1750,24 @@
       </div>
     </div>
   </div>
+
+  <!-- ================= OVERLAY MODO TV ================= -->
+  <section class="tv-overlay" id="pantallaModoTv" aria-label="Menú en Pantalla Modo TV" aria-hidden="true">
+    <div class="tv-topbar">
+      <div>
+        <div class="tv-brand-title">🎄 🥡 LUMPIERIA · MENÚ NAVIDEÑO EN PANTALLA 🎅 ✨</div>
+        <div class="tv-brand-sub" id="tvSubtituloInfo">Barquisimeto · @lumpieria · ¡Ven, come, disfruta y comparte!</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="chip" id="tvBadgeTasa" style="font-size:0.95rem; padding:8px 14px;">💱 Tasa: Bs. 0,00</span>
+        <button type="button" class="btn btn-gold btn-sm" id="btnTvPantallaCompleta">⛶ Pantalla Completa</button>
+        <button type="button" class="btn btn-red btn-sm" id="btnCerrarModoTv">✕ Salir Modo TV</button>
+      </div>
+    </div>
+
+    <div class="tv-filtros" id="tvFiltrosBar" role="tablist" aria-label="Secciones en Modo TV"></div>
+    <div id="tvContenidoMenu"></div>
+  </section>
 
   <script>
     "use strict";
@@ -2206,6 +2387,7 @@
     let telefonoNegocio = CONFIG_GITHUB.telefonoWhatsapp;
     let cliente = { nombre: "", apellido: "", telefono: "" };
     let categoriaActiva = "Todos";
+    let categoriaTvActiva = "Todos";
     let textoBusqueda = "";
     let carrito = {};
     let detalleCombos = {};
@@ -2716,6 +2898,106 @@
       }
 
       actualizarBarraPedido();
+    }
+
+    // =========================================================================
+    // MODO TV (PANTALLA PANORÁMICA NAVIDEÑA POR SECCIÓN)
+    // =========================================================================
+    const SECCIONES_MODO_TV = [
+      { clave: "Todos", etiqueta: "Todo el Menú", icono: "🎄" },
+      { clave: "Combos", etiqueta: "Combos", icono: "🥡" },
+      { clave: "Platos y Raciones Completas", etiqueta: "Individuales / Platos", icono: "🍗" },
+      { clave: "Contornos", etiqueta: "Contornos", icono: "🍚" },
+      { clave: "Proteínas", etiqueta: "Proteínas", icono: "🍖" },
+      { clave: "Bebidas", etiqueta: "Refrescos / Bebidas", icono: "🥤" }
+    ];
+
+    function renderModoTv() {
+      const tvTasaEl = document.getElementById("tvBadgeTasa");
+      if (tvTasaEl) {
+        tvTasaEl.style.display = mostrarBolivares ? "inline-flex" : "none";
+        tvTasaEl.textContent = `💱 Tasa del día: ${formatoBs(1)}`;
+      }
+
+      const filtrosBar = document.getElementById("tvFiltrosBar");
+      filtrosBar.innerHTML = SECCIONES_MODO_TV.map((sec) => `
+        <button
+          type="button"
+          class="tv-filtro-btn ${sec.clave === categoriaTvActiva ? "active" : ""}"
+          data-tv-cat="${escaparHtml(sec.clave)}">
+          <span>${sec.icono}</span>
+          <span>${escaparHtml(sec.etiqueta)}</span>
+        </button>
+      `).join("");
+
+      const categoriasAMostrar = categoriaTvActiva === "Todos"
+        ? ORDEN_CATEGORIAS
+        : [categoriaTvActiva];
+
+      const contenidoEl = document.getElementById("tvContenidoMenu");
+      contenidoEl.innerHTML = categoriasAMostrar.map((cat) => {
+        const items = platos.filter((p) => p.categoria === cat);
+        if (items.length === 0) return "";
+        const icono = ICONO_CATEGORIA[cat] || "🍴";
+        const tituloMostrado = cat === "Platos y Raciones Completas"
+          ? "Individuales · Platos y Raciones Completas"
+          : cat;
+        const notaHtml = NOTA_CATEGORIA[cat]
+          ? `<span style="font-size:0.88rem; color:#fde68a; font-weight:700;">${escaparHtml(NOTA_CATEGORIA[cat])}</span>`
+          : "";
+
+        const tarjetasHtml = items.map((p) => {
+          const svgIcono = SVG_DIBUJITOS[p.icono] || SVG_DIBUJITOS.combo;
+          const ejemplosHtml = Array.isArray(p.ejemplos) && p.ejemplos.length > 0
+            ? `<ul class="tv-card-ejemplos">${p.ejemplos.map((ej) => `<li>${escaparHtml(ej)}</li>`).join("")}</ul>`
+            : "";
+          return `
+            <div class="tv-card ${p.disponible ? "" : "agotado"}">
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <div class="dish-illus" aria-hidden="true">${svgIcono}</div>
+                <div>
+                  <div class="tv-card-nombre">
+                    ${escaparHtml(p.nombre)}
+                    ${p.disponible ? "" : `<span style="font-size:0.75rem; color:#fca5a5;">(AGOTADO)</span>`}
+                  </div>
+                  <div class="tv-card-desc">${escaparHtml(p.descripcion || "")}</div>
+                  ${ejemplosHtml}
+                </div>
+              </div>
+              <div class="tv-card-precio">
+                <div class="tv-card-usd">${formatoUsd(p.precio)}</div>
+                ${mostrarBolivares ? `<div class="tv-card-bs">${formatoBs(p.precio)}</div>` : ""}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <div class="tv-seccion">
+            <div class="tv-seccion-titulo">
+              <span>${icono} ${escaparHtml(tituloMostrado)}</span>
+              ${notaHtml}
+            </div>
+            <div class="tv-grid">${tarjetasHtml}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function abrirModoTv() {
+      const overlay = document.getElementById("pantallaModoTv");
+      renderModoTv();
+      overlay.classList.add("open");
+      overlay.setAttribute("aria-hidden", "false");
+    }
+
+    function cerrarModoTv() {
+      const overlay = document.getElementById("pantallaModoTv");
+      overlay.classList.remove("open");
+      overlay.setAttribute("aria-hidden", "true");
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
     }
 
     // =========================================================================
@@ -3700,6 +3982,26 @@
       });
 
       document.getElementById("btnBloquearApp").addEventListener("click", bloquearPantallaConClave);
+
+      // Modo TV
+      document.getElementById("btnModoTv").addEventListener("click", abrirModoTv);
+      document.getElementById("btnCerrarModoTv").addEventListener("click", cerrarModoTv);
+      document.getElementById("btnTvPantallaCompleta").addEventListener("click", () => {
+        const overlay = document.getElementById("pantallaModoTv");
+        if (!document.fullscreenElement) {
+          overlay.requestFullscreen().catch(() => {
+            mostrarToast("Tu navegador no permitió pantalla completa automática");
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+      document.getElementById("tvFiltrosBar").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-tv-cat]");
+        if (!btn) return;
+        categoriaTvActiva = btn.dataset.tvCat;
+        renderModoTv();
+      });
 
       document.querySelectorAll("[data-close]").forEach((btn) => {
         btn.addEventListener("click", () => cerrarModal(btn.dataset.close));
