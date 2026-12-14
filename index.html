@@ -1191,13 +1191,165 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      background: linear-gradient(90deg, rgba(153, 27, 27, 0.45), rgba(20, 83, 45, 0.45), rgba(180, 83, 9, 0.45));
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(153, 27, 27, 0.5), rgba(20, 83, 45, 0.5), rgba(180, 83, 9, 0.5));
       border: 2px solid rgba(251, 191, 36, 0.65);
-      border-radius: 20px;
-      padding: 14px 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      border-radius: 16px;
+      padding: 10px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    }
+
+    .tv-brand-title {
+      font-size: clamp(1.05rem, 1.8vw, 1.55rem);
+      font-weight: 900;
+      color: #fde68a;
+      letter-spacing: 0.3px;
+    }
+
+    .tv-brand-sub {
+      font-size: clamp(0.76rem, 1vw, 0.92rem);
+      color: #fef3c7;
+      opacity: 0.95;
+    }
+
+    .tv-filtros {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .tv-filtro-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .tv-filtro-btn:hover {
+      border-color: var(--gold);
+    }
+
+    .tv-filtro-btn.active {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #140f0a;
+      border-color: #fde68a;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+
+    .tv-seccion {
+      margin-bottom: 14px;
+    }
+
+    .tv-seccion-titulo {
+      font-size: clamp(0.95rem, 1.35vw, 1.2rem);
+      font-weight: 900;
+      color: #fbbf24;
+      border-bottom: 1.5px solid rgba(251, 191, 36, 0.4);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tv-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 1180px) {
+      .tv-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .tv-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .tv-card {
+      background: linear-gradient(180deg, #211815, #150f0e);
+      border: 1.5px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .tv-card.agotado {
+      opacity: 0.45;
+      border-color: var(--red);
+    }
+
+    .tv-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .tv-card-nombre {
+      font-size: 0.86rem;
+      font-weight: 900;
+      color: #fffbeb;
+      line-height: 1.2;
+    }
+
+    .tv-card-desc {
+      font-size: 0.72rem;
+      color: #d6c8bf;
+      line-height: 1.25;
+      margin-top: 3px;
+    }
+
+    .tv-card-ejemplos {
+      margin-top: 4px;
+      padding-left: 14px;
+      font-size: 0.68rem;
+      color: #fde68a;
+      line-height: 1.25;
+    }
+
+    .tv-card-precio {
+      text-align: right;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      border-radius: 9px;
+      padding: 4px 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tv-card-usd {
+      font-size: 0.9rem;
+      font-weight: 900;
+      color: #fbbf24;
+      line-height: 1.15;
+    }
+
+    .tv-card-bs {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #34d399;
+      line-height: 1.15;
     }
 
     .tv-brand-title {
@@ -1755,11 +1907,11 @@
   <section class="tv-overlay" id="pantallaModoTv" aria-label="Menú en Pantalla Modo TV" aria-hidden="true">
     <div class="tv-topbar">
       <div>
-        <div class="tv-brand-title">🎄 🥡 LUMPIERIA · MENÚ NAVIDEÑO EN PANTALLA 🎅 ✨</div>
-        <div class="tv-brand-sub" id="tvSubtituloInfo">Barquisimeto · @lumpieria · ¡Ven, come, disfruta y comparte!</div>
+        <div class="tv-brand-title">🎄🎅 ¡Feliz Navidad desde Lumpieria! 🥡🎁✨</div>
+        <div class="tv-brand-sub" id="tvSubtituloInfo">Ven, come, disfruta y comparte en familia · Barquisimeto · @lumpieria</div>
       </div>
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span class="chip" id="tvBadgeTasa" style="font-size:0.95rem; padding:8px 14px;">💱 Tasa: Bs. 0,00</span>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <span class="chip" id="tvBadgeTasa" style="font-size:0.86rem; padding:6px 12px;">💱 Tasa: Bs. 0,00</span>
         <button type="button" class="btn btn-gold btn-sm" id="btnTvPantallaCompleta">⛶ Pantalla Completa</button>
         <button type="button" class="btn btn-red btn-sm" id="btnCerrarModoTv">✕ Salir Modo TV</button>
       </div>
@@ -2947,26 +3099,24 @@
           : "";
 
         const tarjetasHtml = items.map((p) => {
-          const svgIcono = SVG_DIBUJITOS[p.icono] || SVG_DIBUJITOS.combo;
           const ejemplosHtml = Array.isArray(p.ejemplos) && p.ejemplos.length > 0
             ? `<ul class="tv-card-ejemplos">${p.ejemplos.map((ej) => `<li>${escaparHtml(ej)}</li>`).join("")}</ul>`
             : "";
           return `
             <div class="tv-card ${p.disponible ? "" : "agotado"}">
-              <div style="display:flex; gap:12px; align-items:flex-start;">
-                <div class="dish-illus" aria-hidden="true">${svgIcono}</div>
-                <div>
-                  <div class="tv-card-nombre">
-                    ${escaparHtml(p.nombre)}
-                    ${p.disponible ? "" : `<span style="font-size:0.75rem; color:#fca5a5;">(AGOTADO)</span>`}
-                  </div>
-                  <div class="tv-card-desc">${escaparHtml(p.descripcion || "")}</div>
-                  ${ejemplosHtml}
+              <div class="tv-card-top">
+                <div class="tv-card-nombre">
+                  ${escaparHtml(p.nombre)}
+                  ${p.disponible ? "" : `<span style="font-size:0.68rem; color:#fca5a5;">(AGOTADO)</span>`}
+                </div>
+                <div class="tv-card-precio">
+                  <div class="tv-card-usd">${formatoUsd(p.precio)}</div>
+                  ${mostrarBolivares ? `<div class="tv-card-bs">${formatoBs(p.precio)}</div>` : ""}
                 </div>
               </div>
-              <div class="tv-card-precio">
-                <div class="tv-card-usd">${formatoUsd(p.precio)}</div>
-                ${mostrarBolivares ? `<div class="tv-card-bs">${formatoBs(p.precio)}</div>` : ""}
+              <div>
+                <div class="tv-card-desc">${escaparHtml(p.descripcion || "")}</div>
+                ${ejemplosHtml}
               </div>
             </div>
           `;
